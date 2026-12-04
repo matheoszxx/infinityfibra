@@ -10,7 +10,6 @@
 
   // ---------- Configuração de negócio (trocar pelos valores oficiais) ----------
   const WHATSAPP = '5575981842131';
-  const VIABILIDADE = 'https://sistema.infinityfibra.com/viability/index?campaignId=1&channelId=1&employeeId=1';
 
   // Valores de DEMONSTRAÇÃO — substituir pela tabela oficial da Infinity.
   const PLANS = [
@@ -661,16 +660,6 @@
     $('#summaryCta').href = wa(msg);
   }
   renderCombo();
-
-  // =========================================================
-  // Cobertura (bairro → WhatsApp)
-  // =========================================================
-  $('#bairroForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const v = $('#bairro').value.trim();
-    if (!v) return;
-    window.open(wa(`Olá! A fibra da Infinity já chega em: ${v}? (Cruz das Almas)`), '_blank', 'noopener');
-  });
 
   // =========================================================
   // Lançamento final
