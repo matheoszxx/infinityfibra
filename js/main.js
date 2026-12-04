@@ -91,6 +91,8 @@
 
   // a intro acontece no topo: não restaurar a rolagem anterior ao recarregar
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  // o ScrollTrigger guarda o valor anterior ('auto') e o devolve no refresh; isto fixa 'manual' nele também
+  if (ST && ST.clearScrollMemory) ST.clearScrollMemory('manual');
   if (!location.hash) scrollTo(0, 0);
 
   // ---------- Rolagem suave ----------
