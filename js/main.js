@@ -3,7 +3,7 @@
    - Ignição (pré-carregamento) → voo do foguete com looping → repouso
    - Chama/rastro em partículas (canvas) presa ao bocal do foguete
    - Campo de estrelas com "warp", parallax do mouse, turbo ao clicar
-   - Calculadora de velocidade, órbita de serviços, montador de combo
+   - Consumo ilimitado, órbita de serviços, montador de combo
    ========================================================= */
 (() => {
   'use strict';
@@ -36,18 +36,35 @@
   const ADDONS = [
     { id: 'wifi', icon: 'router', name: 'Wi-Fi Premium', desc: 'Wi-Fi 6 cobrindo a casa toda', price: 19.9 },
     { id: 'tv', icon: 'tv', name: 'App de TV', desc: 'Centenas de canais no app', price: 24.9 },
-    { id: 'medico', icon: 'heart', name: 'Médico 24h', desc: 'Clínico, pediatra, psicólogo e mais', price: 9.99 },
-    { id: 'rastreador', icon: 'pin', name: 'Rastreador', desc: 'Carro ou moto, em tempo real', price: 19.99 },
-    { id: 'chip', icon: 'phone', name: 'Chip móvel', desc: 'Dados, ligações e WhatsApp ilimitados', price: 69 },
+    { id: 'medico', icon: 'heart', name: 'Médico 24h', desc: 'Clínico, pediatra, psicólogo e mais', price: 9.99,
+      details: {
+        lead: 'Emergência ou rotina? Conte com médico 24h sempre disponível.',
+        items: ['Clínico geral 24h', 'Ginecologista', 'Nutricionista', 'Psicólogo', 'Dermatologista', 'Pediatra', 'Personal trainer', 'Veterinário (cães e gatos)'],
+      } },
+    { id: 'rastreador', icon: 'pin', name: 'Rastreador', desc: 'Carro ou moto, em tempo real', price: 19.99,
+      details: {
+        lead: 'Proteja seu veículo 24 horas por dia com tecnologia de rastreamento em tempo real.',
+        items: ['Proteção 24 horas por dia', 'Localização em tempo real', 'Para carro ou moto'],
+      } },
+    { id: 'chip', icon: 'phone', name: 'Chip móvel', desc: 'Dados, ligações e WhatsApp ilimitados', price: 69,
+      details: {
+        lead: 'Mais conexão, mais liberdade e muito mais praticidade para você.',
+        items: ['Dados móveis ilimitados', 'Internet ilimitada', 'Ligações ilimitadas', 'WhatsApp ilimitado'],
+      } },
     // por último, para a lista de pacotes (logo abaixo do grid) ficar colada nele no celular
     { id: 'apps', icon: 'apps', name: 'Pacote de Apps', desc: 'Disney+, HBO Max, Deezer, NBA e mais', price: null },
   ];
 
+  // all: apps identificados no PDF; total: quantos apps o pacote tem no PDF (os que faltam viram "+N outros")
   const APP_TIERS = [
-    { id: 'standard', name: 'Standard', price: 7.99, apps: 'Looke, SKY+ Light, PlayKids+, Ubook Plus, Estuda+, ExitLag e mais' },
-    { id: 'advanced', name: 'Advanced', price: 9.99, apps: 'SKY+, Deezer, HotGo, Curta!On, Kiddle Pass e mais' },
-    { id: 'top', name: 'Top', price: 19.99, apps: 'Disney+, HBO Max, SKY+ com Amazon, Leitura 360 e mais' },
-    { id: 'premium', name: 'Premium', price: 25.99, apps: 'Disney+, HBO Max, NBA, Queima Diária, Zen e mais' },
+    { id: 'standard', name: 'Standard', price: 7.99, total: 15, apps: 'Looke, SKY+ Light, PlayKids+, Ubook Plus, Estuda+, ExitLag e mais',
+      all: ['Looke', 'SKY+ Light', 'Kiddle Pass', '+Nutri', 'ExitLag', 'PlayKids+', 'Hub Vantagens', 'Ubook Plus', 'Estuda+', 'Fluid', 'Social Comics', 'Playlist'] },
+    { id: 'advanced', name: 'Advanced', price: 9.99, total: 8, apps: 'SKY+, Deezer, HotGo, Curta!On, Kiddle Pass e mais',
+      all: ['SKY+', 'Deezer', 'Kiddle Pass', 'HotGo', 'Curta!On', 'O Jornalista', 'Docway'] },
+    { id: 'top', name: 'Top', price: 19.99, total: 5, apps: 'Disney+, HBO Max, SKY+ com Amazon, Leitura 360 e mais',
+      all: ['Disney+', 'HBO Max', 'SKY+ com Amazon', 'Indie', 'Leitura 360'] },
+    { id: 'premium', name: 'Premium', price: 25.99, total: 7, apps: 'Disney+, HBO Max, NBA, Queima Diária, Zen e mais',
+      all: ['Disney+', 'HBO Max', 'NBA', 'SmartContent', 'Queima Diária', 'Zen'] },
   ];
 
   const SERVICES = [
@@ -540,39 +557,36 @@
   onScroll();
 
   // =========================================================
-  // Velocidade
+  // Ilimitado: consumo da casa no mês
   // =========================================================
-  const range = $('#speedRange');
-  let gb = 100;
-  const fmtTime = (sec) => {
-    if (sec < 60) return `${Math.max(1, Math.round(sec))} s`;
-    const m = Math.floor(sec / 60), s = Math.round(sec % 60);
-    if (m < 60) return s ? `${m} min ${s} s` : `${m} min`;
-    const h = Math.floor(m / 60), mm = m % 60;
-    return mm ? `${h} h ${mm} min` : `${h} h`;
-  };
-  function updateSpeed() {
-    const mbps = +range.value;
-    const slow = (gb * 8000) / 10, fast = (gb * 8000) / mbps;
-    $('#speedValue').textContent = mbps;
-    $('#fastLabel').textContent = `· ${mbps} Mega`;
-    $('#timeSlow').textContent = fmtTime(slow);
-    $('#timeFast').textContent = fmtTime(fast);
-    $('#timeSaved').textContent = fmtTime(slow - fast);
-    $('#barSlow').style.width = '100%';
-    $('#barFast').style.width = `${Math.max((fast / slow) * 100, 1.2)}%`;
-    const pct = ((mbps - range.min) / (range.max - range.min)) * 100;
-    range.style.setProperty('--p', `${pct}%`);
-    $('#dialFill').style.strokeDasharray = `${395.8 * (mbps / 1000)} 527.8`;
+  const usageChips = $$('#usageTabs .chip');
+  const usageMax = usageChips.reduce((s, c) => s + +c.dataset.gb, 0);
+  const usageNum = $('#usageValue');
+  const fmtGB = (n) => Math.round(n).toLocaleString('pt-BR');
+  let usageShown = 0, usageRaf = 0;
+  function updateUsage() {
+    const total = usageChips.reduce((s, c) => s + (c.classList.contains('is-active') ? +c.dataset.gb : 0), 0);
+    $('#usageLabel').textContent = `≈ ${fmtGB(total)} GB`;
+    $('#barUsage').style.width = `${(total / usageMax) * 100}%`;
+    $('#barLimit').style.width = '100%';
+    $('#dialFill').style.strokeDasharray = `${395.8 * (total / usageMax)} 527.8`;
+    cancelAnimationFrame(usageRaf);
+    const from = usageShown, t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min((now - t0) / 500, 1);
+      usageShown = from + (total - from) * (1 - Math.pow(1 - k, 3));
+      usageNum.textContent = fmtGB(usageShown);
+      if (k < 1) usageRaf = requestAnimationFrame(step);
+    };
+    usageRaf = requestAnimationFrame(step);
   }
-  range.addEventListener('input', updateSpeed);
-  $$('.speed__tabs .chip').forEach((c) => c.addEventListener('click', () => {
-    $$('.speed__tabs .chip').forEach((x) => { x.classList.toggle('is-active', x === c); x.setAttribute('aria-selected', x === c); });
-    gb = +c.dataset.gb;
-    $('#barFast').style.width = '0%';
-    requestAnimationFrame(updateSpeed);
+  usageChips.forEach((c) => c.addEventListener('click', () => {
+    const on = !c.classList.contains('is-active');
+    c.classList.toggle('is-active', on);
+    c.setAttribute('aria-pressed', on);
+    updateUsage();
   }));
-  updateSpeed();
+  updateUsage();
 
   // =========================================================
   // Órbita de serviços
@@ -660,8 +674,38 @@
       <span class="addon__txt"><strong>${a.name}</strong><span>${a.desc}</span></span>
       <span class="addon__price"></span><span class="addon__toggle"></span>`;
     b.addEventListener('click', () => { combo.addons.has(a.id) ? combo.addons.delete(a.id) : combo.addons.add(a.id); renderCombo(); });
-    addonsEl.appendChild(b);
+    if (!a.details) { addonsEl.appendChild(b); return; }
+
+    // "O que inclui": lista de benefícios (só os que estão no material da Infinity)
+    const item = document.createElement('div');
+    item.className = 'addon-item';
+    const panelId = `addonDetails-${a.id}`;
+    const more = document.createElement('button');
+    more.type = 'button'; more.className = 'addon__more';
+    more.setAttribute('aria-expanded', 'false');
+    more.setAttribute('aria-controls', panelId);
+    more.innerHTML = `<span>O que inclui</span><i aria-hidden="true"></i>`;
+    const panel = document.createElement('div');
+    panel.className = 'addon__details'; panel.id = panelId;
+    panel.innerHTML = `<div><p>${a.details.lead}</p><ul class="${a.details.items.length > 5 ? 'is-cols' : ''}">${a.details.items.map((t) => `<li>${t}</li>`).join('')}</ul></div>`;
+    more.addEventListener('click', () => {
+      const open = !item.classList.contains('is-open');
+      item.classList.toggle('is-open', open);
+      more.setAttribute('aria-expanded', open);
+    });
+    item.append(b, more, panel);
+    addonsEl.appendChild(item);
   });
+
+  // no desktop a lista abre por cima dos outros cartões: fecha ao clicar fora ou com Esc
+  const desktopAddons = matchMedia('(min-width: 901px)');
+  const closeAddonDetails = (except) => $$('.addon-item.is-open', addonsEl).forEach((it) => {
+    if (it === except) return;
+    it.classList.remove('is-open');
+    $('.addon__more', it).setAttribute('aria-expanded', 'false');
+  });
+  document.addEventListener('click', (e) => { if (desktopAddons.matches) closeAddonDetails(e.target.closest('.addon-item')); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && desktopAddons.matches) closeAddonDetails(); });
 
   // pacotes de apps: aparecem quando o adicional "Pacote de Apps" está ligado
   $('#appTiersList').innerHTML = APP_TIERS.map((t) => `<button type="button" class="apptier" role="radio" data-id="${t.id}">
@@ -678,10 +722,13 @@
       const on = combo.addons.has(el.dataset.id);
       el.classList.toggle('is-on', on); el.setAttribute('aria-checked', on);
       const a = ADDONS.find((x) => x.id === el.dataset.id);
-      $('.addon__price', el).textContent = a.id === 'apps' && !on ? `a partir de +${brl(APP_TIERS[0].price)}` : `+${brl(addonPrice(a))}`;
+      $('.addon__price', el).innerHTML = a.id === 'apps' && !on ? `<small>a partir de</small>+${brl(APP_TIERS[0].price)}` : `+${brl(addonPrice(a))}`;
     });
     tiersEl.hidden = !combo.addons.has('apps');
     $$('.apptier').forEach((el) => { const on = el.dataset.id === combo.tier; el.classList.toggle('is-active', on); el.setAttribute('aria-checked', on); });
+    const tier = tierOf(), extra = tier.total - tier.all.length;
+    $('#appTierAllTitle').innerHTML = `Apps do pacote <strong>${tier.name}</strong> · ${tier.total} apps`;
+    $('#appTierAll').innerHTML = tier.all.map((n) => `<li>${n}</li>`).join('') + (extra > 0 ? `<li class="is-more">+${extra} ${extra > 1 ? 'outros' : 'outro'}</li>` : '');
 
     const chosen = ADDONS.filter((a) => combo.addons.has(a.id));
     const items = [[planName(plan), brl(plan.price)], ...chosen.map((a) => [addonName(a), `+${brl(addonPrice(a))}`])];

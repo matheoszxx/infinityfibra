@@ -48,7 +48,7 @@
       <span class="nav__name">Infinity<em>Fibra</em></span>
     </a>
     <nav class="nav__links" aria-label="Seções">
-      <a href="#velocidade">Velocidade</a>
+      <a href="#ilimitado">Ilimitado</a>
       <a href="#servicos">Serviços</a>
       <a href="#combo">Monte seu combo</a>
       <a href="#cobertura">Cobertura</a>
@@ -95,12 +95,12 @@
       </div>
     </div>
 
-    <!-- ===== VELOCIDADE ===== -->
-    <section class="section speed" id="velocidade">
+    <!-- ===== ILIMITADO ===== -->
+    <section class="section speed" id="ilimitado">
       <div class="section__head reveal">
-        <p class="eyebrow">01 — Velocidade na prática</p>
-        <h2>Quanto tempo você <em>perde</em> esperando?</h2>
-        <p class="section__lead">Arraste e veja a diferença entre uma internet comum e a fibra da Infinity.</p>
+        <p class="eyebrow">01 — Ilimitado de verdade</p>
+        <h2>Use o quanto quiser. <em>Não tem limite.</em></h2>
+        <p class="section__lead">Marque o que acontece na sua casa e veja quanto de internet vocês usam no mês. Na Infinity, nada disso conta.</p>
       </div>
 
       <div class="speed__panel reveal">
@@ -115,34 +115,32 @@
               <circle class="dial__track" cx="100" cy="100" r="84"/>
               <circle class="dial__fill" id="dialFill" cx="100" cy="100" r="84"/>
             </svg>
-            <div class="dial__value"><span id="speedValue">500</span><small>Mega</small></div>
+            <div class="dial__value"><span id="usageValue">0</span><small>GB por mês</small></div>
           </div>
-          <label class="slider">
-            <span class="sr-only">Velocidade do plano</span>
-            <input type="range" id="speedRange" min="100" max="1000" step="50" value="500">
-          </label>
-          <div class="slider__scale"><span>100</span><span>500</span><span>1000</span></div>
+          <p class="dial__caption">Consumo estimado da sua casa</p>
         </div>
 
         <div class="speed__list">
-          <div class="speed__tabs" role="tablist" aria-label="O que baixar">
-            <button role="tab" class="chip is-active" data-gb="100" data-label="Jogo AAA">Jogo AAA · 100 GB</button>
-            <button role="tab" class="chip" data-gb="25" data-label="Filme 4K">Filme 4K · 25 GB</button>
-            <button role="tab" class="chip" data-gb="12" data-label="Backup de fotos">Backup de fotos · 12 GB</button>
-            <button role="tab" class="chip" data-gb="3" data-label="Série em HD">Temporada HD · 3 GB</button>
+          <div class="speed__tabs" id="usageTabs" aria-label="O que vocês fazem na internet">
+            <button type="button" class="chip is-active" aria-pressed="true" data-gb="630">Séries e filmes em 4K · 630 GB</button>
+            <button type="button" class="chip is-active" aria-pressed="true" data-gb="180">Redes sociais da família · 180 GB</button>
+            <button type="button" class="chip" aria-pressed="false" data-gb="150">Jogos online · 150 GB</button>
+            <button type="button" class="chip" aria-pressed="false" data-gb="200">Home office · 200 GB</button>
+            <button type="button" class="chip" aria-pressed="false" data-gb="90">Aulas online · 90 GB</button>
+            <button type="button" class="chip" aria-pressed="false" data-gb="250">Câmeras 24h · 250 GB</button>
           </div>
           <div class="race">
             <div class="race__row">
-              <div class="race__meta"><span>Internet comum <small>· 10 Mega</small></span><strong id="timeSlow">—</strong></div>
-              <div class="race__bar race__bar--slow"><span id="barSlow"></span></div>
+              <div class="race__meta"><span>O que vocês usam</span><strong id="usageLabel">—</strong></div>
+              <div class="race__bar race__bar--slow"><span id="barUsage"></span></div>
             </div>
             <div class="race__row">
-              <div class="race__meta"><span>Infinity <small id="fastLabel">· 500 Mega</small></span><strong id="timeFast" class="gold">—</strong></div>
-              <div class="race__bar race__bar--fast"><span id="barFast"></span></div>
+              <div class="race__meta"><span>O que a Infinity libera</span><strong class="gold">Sem limite ∞</strong></div>
+              <div class="race__bar race__bar--fast"><span id="barLimit"></span></div>
             </div>
           </div>
-          <p class="speed__saving">Você economiza <strong id="timeSaved">—</strong> em cada download.</p>
-          <p class="fineprint">Tempo teórico na velocidade contratada, via cabo. No Wi-Fi varia conforme aparelho e distância.</p>
+          <p class="speed__saving">Do dia 1 ao dia 30, a mesma internet: <strong>sem franquia e sem redução de velocidade.</strong></p>
+          <p class="fineprint">Valores médios de consumo, só para ter uma ideia. O uso real varia de casa para casa.</p>
         </div>
       </div>
 
@@ -196,6 +194,11 @@
           <div class="apptiers" id="appTiers" hidden>
             <p class="apptiers__title">Escolha o pacote de apps</p>
             <div class="apptiers__list" id="appTiersList" role="radiogroup" aria-label="Pacotes de apps"></div>
+            <div class="apptiers__all" aria-live="polite">
+              <p class="apptiers__all-title" id="appTierAllTitle"></p>
+              <ul class="apptiers__chips" id="appTierAll"></ul>
+            </div>
+            <p class="apptiers__portal">Já é cliente? <a href="https://www.portaldoassinante.com/infinityfibra/login" target="_blank" rel="noopener">Troque de pacote no portal de apps →</a></p>
           </div>
         </div>
 
