@@ -11,12 +11,12 @@
   // ---------- Configuração de negócio (trocar pelos valores oficiais) ----------
   const WHATSAPP = '5575981842131';
 
-  // Valores de DEMONSTRAÇÃO — substituir pela tabela oficial da Infinity.
+  // Tabela oficial Infinity 2026. price = pagando até o vencimento (R$ 5,10 de desconto); full = após o vencimento.
+  // wifi = nome do plano no sistema de viabilidade (o de R$ 95 ainda não tem nome confirmado).
   const PLANS = [
-    { id: '300', speed: '300', unit: 'Mega', price: 79.9 },
-    { id: '500', speed: '500', unit: 'Mega', price: 99.9, tag: 'Mais escolhido' },
-    { id: '1g', speed: '1', unit: 'Giga', price: 129.9 },
-    { id: '10g', speed: '10', unit: 'Giga', price: null }, // sob consulta
+    { id: '65', price: 59.9, full: 65, wifi: 'Wi-Fi 5' },
+    { id: '75', price: 69.9, full: 75, wifi: 'Wi-Fi 6' },
+    { id: '95', price: 89.9, full: 95 },
   ];
 
   const ICONS = {
@@ -26,43 +26,59 @@
     heart: '<path d="M20.4 5.6a5.2 5.2 0 0 0-7.4 0L12 6.6l-1-1a5.2 5.2 0 0 0-7.4 7.4L12 21.4l8.4-8.4a5.2 5.2 0 0 0 0-7.4z"/><path d="M6 11.5h3l1.5-2.5 2.5 5 1.5-2.5H18"/>',
     tv: '<rect x="2.5" y="6.5" width="19" height="13" rx="2.5"/><path d="M8 2.5l4 4 4-4"/>',
     apps: '<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',
+    phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
     router: '<rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 13V8M17 13V8"/><path d="M9.5 6.5a4 4 0 0 1 5 0"/><path d="M7.5 4.2a7 7 0 0 1 9 0"/><path d="M7 16.5h.01M10.5 16.5h.01"/>',
   };
   const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
 
+  // Wi-Fi Premium e App de TV ainda com valores de demonstração (não estão na tabela 2026).
+  // O preço dos Apps vem do pacote escolhido em APP_TIERS.
   const ADDONS = [
     { id: 'wifi', icon: 'router', name: 'Wi-Fi Premium', desc: 'Wi-Fi 6 cobrindo a casa toda', price: 19.9 },
     { id: 'tv', icon: 'tv', name: 'App de TV', desc: 'Centenas de canais no app', price: 24.9 },
-    { id: 'apps', icon: 'apps', name: 'Combo de Apps', desc: 'Disney+, HBO, Deezer, PlayKids…', price: 29.9 },
-    { id: 'medico', icon: 'heart', name: 'Médico 24h', desc: 'Pra você e sua família', price: 19.9 },
-    { id: 'rastreador', icon: 'pin', name: 'Rastreador', desc: 'Carro, moto ou frota', price: 39.9 },
+    { id: 'medico', icon: 'heart', name: 'Médico 24h', desc: 'Clínico, pediatra, psicólogo e mais', price: 9.99 },
+    { id: 'rastreador', icon: 'pin', name: 'Rastreador', desc: 'Carro ou moto, em tempo real', price: 19.99 },
+    { id: 'chip', icon: 'phone', name: 'Chip móvel', desc: 'Dados, ligações e WhatsApp ilimitados', price: 69 },
+    // por último, para a lista de pacotes (logo abaixo do grid) ficar colada nele no celular
+    { id: 'apps', icon: 'apps', name: 'Pacote de Apps', desc: 'Disney+, HBO Max, Deezer, NBA e mais', price: null },
+  ];
+
+  const APP_TIERS = [
+    { id: 'standard', name: 'Standard', price: 7.99, apps: 'Looke, SKY+ Light, PlayKids+, Ubook Plus, Estuda+, ExitLag e mais' },
+    { id: 'advanced', name: 'Advanced', price: 9.99, apps: 'SKY+, Deezer, HotGo, Curta!On, Kiddle Pass e mais' },
+    { id: 'top', name: 'Top', price: 19.99, apps: 'Disney+, HBO Max, SKY+ com Amazon, Leitura 360 e mais' },
+    { id: 'premium', name: 'Premium', price: 25.99, apps: 'Disney+, HBO Max, NBA, Queima Diária, Zen e mais' },
   ];
 
   const SERVICES = [
     { id: 'internet', icon: 'wifi', label: 'Internet', c1: '#c7a1ff', c2: '#5a1fd1', ring: 0,
       kicker: 'Conexão', title: 'Internet ilimitada',
       text: 'Fibra óptica até a sua casa, sem franquia e sem redução de velocidade. Planos de até 10.000 Mega.',
-      list: ['Sem limite de dados', 'Wi-Fi 6 disponível', 'Home office, jogos e streaming sem travar'], cta: ['Montar combo →', '#combo'] },
+      list: ['Sem limite de dados', 'Instalação gratuita e suporte 24h', 'Wi-Fi 6 disponível', 'A partir de R$ 59,90/mês pagando em dia'], cta: ['Montar combo →', '#combo'] },
     { id: 'solar', icon: 'sun', label: 'Solar', c1: '#ffe48a', c2: '#d97a00', ring: 1,
       kicker: 'Energia', title: 'Energia solar',
-      text: 'Time de engenharia especializado para o seu projeto. Produza sua própria energia e economize na conta de luz.',
-      list: ['Projetos on-grid, off-grid ou híbridos', 'Engenharia própria', 'Para casa ou empresa'], cta: ['Pedir cotação →', 'wa:Olá! Quero uma cotação de energia solar.'] },
+      text: 'Contrate energia solar e ganhe até 1 ano de internet grátis. Time de engenharia especializado para o seu projeto: produza sua própria energia e economize na conta de luz.',
+      list: ['Até 1 ano de internet grátis', 'Projetos on-grid, off-grid ou híbridos', 'Para casa ou empresa'], cta: ['Pedir cotação →', 'wa:Olá! Quero uma cotação de energia solar.'] },
     { id: 'rastreador', icon: 'pin', label: 'Rastreador', c1: '#8ff5dc', c2: '#0f7f6b', ring: 0,
       kicker: 'Segurança', title: 'Rastreador veicular',
-      text: 'Monitore seu veículo ou sua frota com uma plataforma completa de gestão.',
-      list: ['Para um veículo ou frota inteira', 'Plataforma de gestão completa'], cta: ['Adicionar ao combo →', '#combo'] },
+      text: 'Proteja seu veículo 24 horas por dia com rastreamento em tempo real.',
+      list: ['Para carro ou moto', 'Rastreamento em tempo real, 24h', 'R$ 19,99/mês'], cta: ['Adicionar ao combo →', '#combo'] },
     { id: 'medico', icon: 'heart', label: 'Médico 24h', c1: '#ffadbd', c2: '#c4204c', ring: 1,
       kicker: 'Saúde', title: 'Médico 24 horas',
-      text: 'Emergência ou rotina? Conte com médico disponível a qualquer hora para você e sua família.',
-      list: ['Disponível 24h', 'Para toda a família'], cta: ['Adicionar ao combo →', '#combo'] },
+      text: 'Emergência ou rotina? Conte com médico 24h sempre disponível, para você e sua família.',
+      list: ['Clínico geral 24h', 'Pediatra, ginecologista e dermatologista', 'Nutricionista, psicólogo e personal trainer', 'Veterinário para cães e gatos', 'R$ 9,99/mês'], cta: ['Adicionar ao combo →', '#combo'] },
     { id: 'tv', icon: 'tv', label: 'App TV', c1: '#a3c2ff', c2: '#2445c4', ring: 0,
       kicker: 'Entretenimento', title: 'App de TV',
       text: 'Um aplicativo de TV exclusivo para clientes, com acesso a centenas de canais.',
       list: ['Centenas de canais', 'Na TV, no celular ou no tablet'], cta: ['Adicionar ao combo →', '#combo'] },
     { id: 'apps', icon: 'apps', label: 'Apps', c1: '#ffaaf3', c2: '#9b1c96', ring: 1,
-      kicker: 'Streaming', title: 'Combo de Apps',
-      text: 'Escolha os aplicativos que combinam com o seu perfil: Deezer, Disney+, HBO, PlayKids e outros.',
-      list: ['Música, filmes, séries e infantil', 'Você escolhe o que entra'], cta: ['Adicionar ao combo →', '#combo'] },
+      kicker: 'Streaming', title: 'Pacotes de Apps',
+      text: 'Quatro pacotes para escolher: Standard, Advanced, Top e Premium. Filmes, séries, música, esportes e infantil.',
+      list: ['Disney+, HBO Max, Deezer, SKY+ e NBA', 'Leitura, cursos e conteúdo infantil', 'A partir de R$ 7,99/mês'], cta: ['Adicionar ao combo →', '#combo'] },
+    { id: 'chip', icon: 'phone', label: 'Chip', c1: '#ffd27a', c2: '#7c2cff', ring: 0,
+      kicker: 'Móvel', title: 'Chip móvel Infinity',
+      text: 'Mais conexão, mais liberdade e muito mais praticidade: a Infinity também no seu celular.',
+      list: ['Dados móveis ilimitados', 'Ligações ilimitadas', 'WhatsApp ilimitado', 'R$ 69,00/mês'], cta: ['Adicionar ao combo →', '#combo'] },
   ];
 
   // ---------- Utilidades ----------
@@ -617,16 +633,21 @@
   // =========================================================
   // Montador de combo
   // =========================================================
-  const combo = { plan: '500', addons: new Set() };
-  const plansEl = $('#plans'), addonsEl = $('#addons');
+  const combo = { plan: '75', addons: new Set(), tier: 'standard' };
+  const plansEl = $('#plans'), addonsEl = $('#addons'), tiersEl = $('#appTiers');
+  const tierOf = () => APP_TIERS.find((t) => t.id === combo.tier);
+  const addonPrice = (a) => (a.id === 'apps' ? tierOf().price : a.price);
+  const addonName = (a) => (a.id === 'apps' ? `Apps · ${tierOf().name}` : a.name);
+  const planName = (p) => `Internet ilimitada${p.wifi ? ` · ${p.wifi}` : ''}`;
 
   PLANS.forEach((p) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'plan'; b.dataset.id = p.id;
     b.setAttribute('role', 'radio');
-    b.innerHTML = `${p.tag ? `<span class="plan__tag">${p.tag}</span>` : ''}
-      <div class="plan__speed">${p.speed}</div><div class="plan__unit">${p.unit}</div>
-      <div class="plan__price">${p.price ? `R$ ${brl(p.price)}<small>/mês</small>` : 'Sob consulta'}</div>`;
+    b.innerHTML = `${p.wifi ? `<span class="plan__tag">${p.wifi}</span>` : ''}
+      <div class="plan__speed"><small>R$</small>${brl(p.price)}</div>
+      <div class="plan__unit">por mês, pagando em dia</div>
+      <div class="plan__price">R$ ${brl(p.full)} <small>após o vencimento</small></div>`;
     b.addEventListener('click', () => { combo.plan = p.id; renderCombo(); });
     plansEl.appendChild(b);
   });
@@ -637,28 +658,41 @@
     b.setAttribute('role', 'switch');
     b.innerHTML = `<span class="addon__icon">${svg(a.icon)}</span>
       <span class="addon__txt"><strong>${a.name}</strong><span>${a.desc}</span></span>
-      <span class="addon__price">+${brl(a.price)}</span><span class="addon__toggle"></span>`;
+      <span class="addon__price"></span><span class="addon__toggle"></span>`;
     b.addEventListener('click', () => { combo.addons.has(a.id) ? combo.addons.delete(a.id) : combo.addons.add(a.id); renderCombo(); });
     addonsEl.appendChild(b);
   });
+
+  // pacotes de apps: aparecem quando o adicional "Pacote de Apps" está ligado
+  $('#appTiersList').innerHTML = APP_TIERS.map((t) => `<button type="button" class="apptier" role="radio" data-id="${t.id}">
+      <span class="apptier__head"><strong>${t.name}</strong><span>R$ ${brl(t.price)}/mês</span></span>
+      <span class="apptier__apps">${t.apps}</span></button>`).join('');
+  $$('.apptier').forEach((el) => el.addEventListener('click', () => { combo.tier = el.dataset.id; renderCombo(); }));
 
   const totalEl = $('#summaryTotal');
   const shownTotal = { v: 0 };
   function renderCombo() {
     const plan = PLANS.find((p) => p.id === combo.plan);
     $$('.plan', plansEl).forEach((el) => { const on = el.dataset.id === combo.plan; el.classList.toggle('is-active', on); el.setAttribute('aria-checked', on); });
-    $$('.addon', addonsEl).forEach((el) => { const on = combo.addons.has(el.dataset.id); el.classList.toggle('is-on', on); el.setAttribute('aria-checked', on); });
+    $$('.addon', addonsEl).forEach((el) => {
+      const on = combo.addons.has(el.dataset.id);
+      el.classList.toggle('is-on', on); el.setAttribute('aria-checked', on);
+      const a = ADDONS.find((x) => x.id === el.dataset.id);
+      $('.addon__price', el).textContent = a.id === 'apps' && !on ? `a partir de +${brl(APP_TIERS[0].price)}` : `+${brl(addonPrice(a))}`;
+    });
+    tiersEl.hidden = !combo.addons.has('apps');
+    $$('.apptier').forEach((el) => { const on = el.dataset.id === combo.tier; el.classList.toggle('is-active', on); el.setAttribute('aria-checked', on); });
 
     const chosen = ADDONS.filter((a) => combo.addons.has(a.id));
-    const items = [[`Internet ${plan.speed} ${plan.unit}`, plan.price ? brl(plan.price) : 'consulta'], ...chosen.map((a) => [a.name, `+${brl(a.price)}`])];
+    const items = [[planName(plan), brl(plan.price)], ...chosen.map((a) => [addonName(a), `+${brl(addonPrice(a))}`])];
     $('#summaryItems').innerHTML = items.map(([n, v]) => `<li><span>${n}</span><span>${v}</span></li>`).join('');
 
-    const total = plan.price == null ? null : plan.price + chosen.reduce((s, a) => s + a.price, 0);
-    if (total == null) totalEl.textContent = 'sob consulta';
-    else if (G) G.to(shownTotal, { v: total, duration: 0.6, ease: 'power3.out', onUpdate: () => { totalEl.textContent = brl(shownTotal.v); } });
+    const total = plan.price + chosen.reduce((s, a) => s + addonPrice(a), 0);
+    if (G) G.to(shownTotal, { v: total, duration: 0.6, ease: 'power3.out', onUpdate: () => { totalEl.textContent = brl(shownTotal.v); } });
     else totalEl.textContent = brl(total);
+    $('#summaryNote').textContent = `Internet com R$ 5,10 de desconto pagando até o vencimento. Depois do vencimento, ela sai por R$ ${brl(plan.full)}/mês.`;
 
-    const msg = `Olá! Montei meu combo no site da Infinity:\n• Internet ${plan.speed} ${plan.unit}${chosen.map((a) => `\n• ${a.name}`).join('')}${total != null ? `\nTotal estimado: R$ ${brl(total)}/mês` : ''}\nQuero contratar!`;
+    const msg = `Olá! Montei meu combo no site da Infinity:\n• ${planName(plan)} (R$ ${brl(plan.price)})${chosen.map((a) => `\n• ${addonName(a)}`).join('')}\nTotal estimado: R$ ${brl(total)}/mês\nQuero contratar!`;
     $('#summaryCta').href = wa(msg);
   }
   renderCombo();
